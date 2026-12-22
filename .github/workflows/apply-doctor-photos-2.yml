@@ -1,0 +1,28 @@
+name: apply-doctor-photos-2
+on:
+  push:
+    paths:
+      - '.github/workflows/apply-doctor-photos-2.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace hero photos with verified doctor photos only
+        run: |
+          set -e
+          curl -L --retry 3 -o /tmp/enriched4.zip "https://tmpfiles.org/dl/1797946759.d2e6e53b72ec945c/wMAVkdkAySjs/enriched4.zip"
+          unzip -o -q /tmp/enriched4.zip -d .
+          for d in [0-9][0-9][0-9][0-9]_*; do
+            if [ -d "$d/media" ] && ! grep -q 'src="media/' "$d/index.html" 2>/dev/null; then
+              rm -rf "$d/media"
+            fi
+          done
+          rm -f .github/workflows/apply-doctor-photos-2.yml
+          git config user.name "johnwilliamsemail22-sudo"
+          git config user.email "johnwilliamsemail22-sudo@users.noreply.github.com"
+          git add -A
+          git commit -m "Show only verified doctor photos in heroes, restore template image elsewhere"
+          git push
